@@ -1,6 +1,6 @@
 const std = @import("std");
 
-/// Each one needs a match in lib/thumbhash_zig/platform.rb
+/// The only platform list. Ruby finds its library by looking for these names in SHA256SUMS
 const release_targets = [_][]const u8{ "x86_64-linux", "aarch64-linux", "x86_64-macos", "aarch64-macos" };
 
 pub fn build(b: *std.Build) void {

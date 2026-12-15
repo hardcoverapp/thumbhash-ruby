@@ -1,15 +1,13 @@
 require "rbconfig"
 
 module ThumbHashZig
-  # Names the library the way `zig build release` does.
-  def self.library_name(cpu: RbConfig::CONFIG["host_cpu"], os: RbConfig::CONFIG["host_os"])
-    arch = { "x86_64" => "x86_64", "aarch64" => "aarch64", "arm64" => "aarch64" }[cpu]
-    system, extension = case os
-                        when /linux/ then %w[linux so]
-                        when /darwin/ then %w[macos dylib]
-                        end
-    raise "thumbhash_zig has no build for #{cpu}-#{os}" unless arch && system
+  # Library name => SHA256. `zig build release` writes it, so build.zig has the only list of platforms.
+  CHECKSUMS = File.readlines(File.expand_path("../../SHA256SUMS", __dir__)).to_h { |line| line.split.reverse }.freeze
 
-    "libthumbhash-#{arch}-#{system}.#{extension}"
+  def self.library_name(cpu: RbConfig::CONFIG["host_cpu"], os: RbConfig::CONFIG["host_os"])
+    platform = "#{cpu.sub("arm64", "aarch64")}-#{os[/linux|darwin/]&.sub("darwin", "macos")}"
+
+    CHECKSUMS.keys.find { |name| name.include?("-#{platform}.") } or
+      raise "thumbhash_zig has no build for #{cpu}-#{os}"
   end
 end

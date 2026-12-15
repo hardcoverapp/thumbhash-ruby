@@ -11,9 +11,8 @@ task :default do
   next if ENV["THUMBHASH_ZIG_LIB"]
 
   name = ThumbHashZig.library_name
-  checksums = File.readlines(File.join(ROOT, "SHA256SUMS")).to_h { |line| line.split.reverse }
   library = URI.parse("#{RELEASE_URL}/#{name}").open("rb", &:read)
-  raise "Wrong checksum for #{name}" unless Digest::SHA256.hexdigest(library) == checksums.fetch(name)
+  raise "Wrong checksum for #{name}" unless Digest::SHA256.hexdigest(library) == ThumbHashZig::CHECKSUMS.fetch(name)
 
   File.binwrite(File.join(ROOT, "lib/thumbhash_zig", name), library)
 end

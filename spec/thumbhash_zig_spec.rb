@@ -52,4 +52,19 @@ RSpec.describe ThumbHashZig do
     results = Array.new(8) { Thread.new { Array.new(500) { described_class.encode(3, 7, rgba) } } }.flat_map(&:value)
     expect(results.uniq).to eq([hash])
   end
+
+  it "finds the library for each platform" do
+    {
+      %w[x86_64 linux-gnu] => "libthumbhash-x86_64-linux.so",
+      %w[aarch64 linux-gnu] => "libthumbhash-aarch64-linux.so",
+      %w[x86_64 darwin19] => "libthumbhash-x86_64-macos.dylib",
+      %w[arm64 darwin25] => "libthumbhash-aarch64-macos.dylib",
+    }.each { |(cpu, os), name| expect(described_class.library_name(cpu:, os:)).to eq(name) }
+  end
+
+  it "says when there is no library for a platform" do
+    [%w[x64 mingw32], %w[riscv64 linux-gnu], %w[x86_64 freebsd14]].each do |cpu, os|
+      expect { described_class.library_name(cpu:, os:) }.to raise_error(/no build for #{cpu}-#{os}/)
+    end
+  end
 end
