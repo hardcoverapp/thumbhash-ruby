@@ -26,19 +26,16 @@ const scratch = struct {
     }
 };
 
-fn copyOut(bytes: []const u8, out: [*]u8, out_len: usize) usize {
-    if (bytes.len > out_len) return 0;
-    @memcpy(out[0..bytes.len], bytes);
-    return bytes.len;
-}
-
 export fn thumbhash_encode(width: u32, height: u32, rgba: [*]const u8, rgba_len: usize, out: [*]u8, out_len: usize) usize {
     if (width == 0 or height == 0) return 0;
     const gpa = scratch.acquire();
     defer scratch.release();
 
     const hash = thumbhash.encodeRGBA(gpa, width, height, rgba[0..rgba_len]) catch return 0;
-    return copyOut(hash.slice(), out, out_len);
+
+    if (hash.len > out_len) return 0;
+    @memcpy(out[0..hash.len], hash.slice());
+    return hash.len;
 }
 
 export fn thumbhash_decode(bytes: [*]const u8, len: usize, out: [*]u8, out_len: usize, width: *u32, height: *u32) usize {
@@ -51,12 +48,13 @@ export fn thumbhash_decode(bytes: [*]const u8, len: usize, out: [*]u8, out_len: 
 }
 
 export fn thumbhash_to_data_url(bytes: [*]const u8, len: usize, out: [*]u8, out_len: usize) usize {
-    const gpa = scratch.acquire();
+    const arena = scratch.acquire();
     defer scratch.release();
+    var fixed: std.heap.FixedBufferAllocator = .init(out[0..out_len]);
 
     const hash = Hash.fromSlice(bytes[0..len]) catch return 0;
-    const url = hash.toDataUrl(gpa) catch return 0;
-    return copyOut(url, out, out_len);
+    const url = hash.toDataUrl(fixed.allocator(), arena) catch return 0;
+    return url.len;
 }
 
 export fn thumbhash_average_rgba(bytes: [*]const u8, len: usize, out: *[4]f32) bool {

@@ -6,8 +6,8 @@
 
     .dependencies = .{
         .thumbhash = .{
-            .url = "git+https://github.com/zivoy/thumbhash#0bb30d952ce094bc701a774959fb5ef8c62e7f6c",
-            .hash = "thumbhash-0.0.1-1BqunOhrAADPFwDQGhUq_HcaLcN58g4p2AJ_znr09hai",
+            .url = "git+https://github.com/zivoy/thumbhash#686990cf6809c17a329c27d4b11c4bb064f1999f",
+            .hash = "thumbhash-0.0.1-1BqunDNsAADA6VlX5yyXkkAaK2LqgqFHNb91ochLOVzP",
         },
     },
     .paths = .{
