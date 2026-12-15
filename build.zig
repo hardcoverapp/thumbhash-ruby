@@ -9,19 +9,19 @@ pub fn build(b: *std.Build) void {
     const native = addThumbhash(b, b.standardTargetOptions(.{}), optimize, "thumbhash");
     b.installArtifact(native);
 
-    const release_step = b.step("release", "Build the library for every platform and update SHA256SUMS");
+    const release_step = b.step("release", "Build every platform into lib/thumbhash_zig and update SHA256SUMS");
     const checksums = b.addRunArtifact(b.addExecutable(.{
         .name = "checksums",
         .root_module = b.createModule(.{ .root_source_file = b.path("checksums.zig"), .target = b.graph.host }),
     }));
-    const update_checksums = b.addUpdateSourceFiles();
-    update_checksums.addCopyFileToSource(checksums.captureStdOut(.{}), "SHA256SUMS");
-    release_step.dependOn(&update_checksums.step);
+    const update_files = b.addUpdateSourceFiles();
+    update_files.addCopyFileToSource(checksums.captureStdOut(.{}), "SHA256SUMS");
+    release_step.dependOn(&update_files.step);
 
     for (release_targets) |triple| {
         const target = b.resolveTargetQuery(std.Target.Query.parse(.{ .arch_os_abi = triple }) catch unreachable);
         const lib = addThumbhash(b, target, .ReleaseSafe, b.fmt("thumbhash-{s}", .{triple}));
-        release_step.dependOn(&b.addInstallArtifact(lib, .{}).step);
+        update_files.addCopyFileToSource(lib.getEmittedBin(), b.fmt("lib/thumbhash_zig/{s}", .{lib.out_filename}));
         checksums.addArtifactArg(lib);
     }
 }

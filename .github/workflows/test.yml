@@ -21,5 +21,4 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
       - run: zig build release
-      - run: cp zig-out/lib/* lib/thumbhash_zig/
       - run: bundle exec rspec

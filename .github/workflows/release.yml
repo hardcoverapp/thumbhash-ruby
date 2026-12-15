@@ -18,6 +18,6 @@ jobs:
       - run: zig build release
       - name: Check the build matches the committed checksums
         run: git diff --exit-code SHA256SUMS
-      - run: gh release create "$GITHUB_REF_NAME" zig-out/lib/* NOTICE --verify-tag --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" lib/thumbhash_zig/libthumbhash-* NOTICE --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

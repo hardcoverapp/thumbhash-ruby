@@ -23,7 +23,7 @@ Set `THUMBHASH_ZIG_LIB` to use a library you built yourself.
 ## Development
 
 ```sh
-zig build release && cp zig-out/lib/* lib/thumbhash_zig/
+zig build release
 bundle exec rspec
 ```
 
