@@ -19,7 +19,10 @@ pub fn build(b: *std.Build) void {
     release_step.dependOn(&update_files.step);
 
     for (release_targets) |triple| {
-        const target = b.resolveTargetQuery(std.Target.Query.parse(.{ .arch_os_abi = triple }) catch unreachable);
+        var query = std.Target.Query.parse(.{ .arch_os_abi = triple }) catch unreachable;
+        // Zig's default is 15, which leaves out Macs still in use
+        if (query.os_tag == .macos) query.os_version_min = .{ .semver = .{ .major = 13, .minor = 0, .patch = 0 } };
+        const target = b.resolveTargetQuery(query);
         const lib = addThumbhash(b, target, .ReleaseSafe, b.fmt("thumbhash-{s}", .{triple}));
         update_files.addCopyFileToSource(lib.getEmittedBin(), b.fmt("lib/thumbhash_zig/{s}", .{lib.out_filename}));
         checksums.addArtifactArg(lib);
