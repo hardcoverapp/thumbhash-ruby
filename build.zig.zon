@@ -1,0 +1,19 @@
+.{
+    .name = .thumbhash_ruby,
+    .version = "0.1.0",
+    .fingerprint = 0x11b32b2fb0adafcc,
+    .minimum_zig_version = "0.17.1",
+
+    .dependencies = .{
+        .thumbhash = .{
+            .url = "git+https://github.com/zivoy/thumbhash#0a2af5fcb03e95e1f492ccab2824b60334d8a44a",
+            .hash = "thumbhash-0.0.1-1BqunHZdAADSMCy-ORtClp-7Raug1RdaGFrXy38MnWIM",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "abi.zig",
+        "checksums.zig",
+    },
+}
