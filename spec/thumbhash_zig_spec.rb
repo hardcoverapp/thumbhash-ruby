@@ -59,11 +59,13 @@ RSpec.describe ThumbHashZig do
       %w[aarch64 linux-gnu] => "libthumbhash-aarch64-linux.so",
       %w[x86_64 darwin19] => "libthumbhash-x86_64-macos.dylib",
       %w[arm64 darwin25] => "libthumbhash-aarch64-macos.dylib",
+      %w[x64 mingw-ucrt] => "thumbhash-x86_64-windows.dll",
+      %w[x86_64 mingw32] => "thumbhash-x86_64-windows.dll",
     }.each { |(cpu, os), name| expect(described_class.library_name(cpu:, os:)).to eq(name) }
   end
 
   it "says when there is no library for a platform" do
-    [%w[x64 mingw32], %w[riscv64 linux-gnu], %w[x86_64 freebsd14]].each do |cpu, os|
+    [%w[aarch64 mingw-ucrt], %w[riscv64 linux-gnu], %w[x86_64 freebsd14]].each do |cpu, os|
       expect { described_class.library_name(cpu:, os:) }.to raise_error(/no build for #{cpu}-#{os}/)
     end
   end

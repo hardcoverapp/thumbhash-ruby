@@ -4,5 +4,6 @@ zig-pkg/
 
 lib/thumbhash_zig/*.so
 lib/thumbhash_zig/*.dylib
+lib/thumbhash_zig/*.dll
 Gemfile.lock
 .bundle/
