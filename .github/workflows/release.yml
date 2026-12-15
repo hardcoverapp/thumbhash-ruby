@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: mlugg/setup-zig@v2
+      - name: Check the tag matches the gem version
+        run: grep -qF "\"${GITHUB_REF_NAME#v}\"" lib/thumbhash_zig/version.rb
+      - run: zig build release
+      - name: Check the build matches the committed checksums
+        run: git diff --exit-code SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" zig-out/lib/* NOTICE --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
