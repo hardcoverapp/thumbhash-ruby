@@ -7,7 +7,11 @@ pub const panic = std.debug.no_panic;
 
 /// All memory the library uses. Shared, so only one call can run at a time.
 const scratch = struct {
-    var memory: [1 << 20]u8 = undefined;
+    const max_side = 100;
+    const channels = 4;
+
+    const size = max_side * max_side * channels * @sizeOf(f32);
+    var memory: [size]u8 align(@alignOf(f32)) = undefined;
     var fixed: std.heap.FixedBufferAllocator = undefined;
     var in_use: std.atomic.Value(bool) = .init(false);
 
