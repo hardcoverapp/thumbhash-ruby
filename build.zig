@@ -30,7 +30,11 @@ pub fn build(b: *std.Build) void {
 }
 
 fn addThumbhash(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, name: []const u8) *std.Build.Step.Compile {
-    const thumbhash = b.dependency("thumbhash", .{ .target = target, .optimize = optimize });
+    const thumbhash = b.dependency("thumbhash", .{
+        .target = target,
+        .optimize = optimize,
+        .decode_table = false,
+    });
     return b.addLibrary(.{
         .name = name,
         .linkage = .dynamic,
