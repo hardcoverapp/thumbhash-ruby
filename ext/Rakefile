@@ -1,0 +1,19 @@
+# Runs when the gem is installed: downloads the library for this platform from the GitHub release.
+require "digest"
+require "open-uri"
+require_relative "../lib/thumbhash_zig/version"
+require_relative "../lib/thumbhash_zig/platform"
+
+ROOT = File.expand_path("..", __dir__)
+RELEASE_URL = "https://github.com/hardcoverapp/thumbhash-ruby/releases/download/v#{ThumbHashZig::VERSION}"
+
+task :default do
+  next if ENV["THUMBHASH_ZIG_LIB"]
+
+  name = ThumbHashZig.library_name
+  checksums = File.readlines(File.join(ROOT, "SHA256SUMS")).to_h { |line| line.split.reverse }
+  library = URI.parse("#{RELEASE_URL}/#{name}").open("rb", &:read)
+  raise "Wrong checksum for #{name}" unless Digest::SHA256.hexdigest(library) == checksums.fetch(name)
+
+  File.binwrite(File.join(ROOT, "lib/thumbhash_zig", name), library)
+end
