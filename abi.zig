@@ -3,6 +3,8 @@ const thumbhash = @import("thumbhash");
 const Allocator = std.mem.Allocator;
 const Hash = thumbhash.Hash;
 
+pub const panic = std.debug.no_panic;
+
 /// All memory the library uses. Shared, so only one call can run at a time.
 const scratch = struct {
     var memory: [1 << 20]u8 = undefined;
