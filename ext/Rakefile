@@ -5,7 +5,7 @@ require_relative "../lib/thumbhash_zig/version"
 require_relative "../lib/thumbhash_zig/platform"
 
 ROOT = File.expand_path("..", __dir__)
-RELEASE_URL = "https://github.com/hardcoverapp/thumbhash-ruby/releases/download/v#{ThumbHashZig::VERSION}"
+RELEASE_URL = "https://github.com/hardcoverapp/thumbhash-ruby/releases/download/v#{ThumbHashZig::VERSION}".freeze
 
 task :default do
   next if ENV["THUMBHASH_ZIG_LIB"]
