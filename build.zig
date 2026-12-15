@@ -4,7 +4,7 @@ const std = @import("std");
 const release_targets = [_][]const u8{ "x86_64-linux", "aarch64-linux", "x86_64-macos", "aarch64-macos", "x86_64-windows" };
 
 pub fn build(b: *std.Build) void {
-    const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .ReleaseSafe });
+    const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .safe });
 
     const native = addThumbhash(b, b.standardTargetOptions(.{}), optimize, "thumbhash");
     b.installArtifact(native);
@@ -23,13 +23,13 @@ pub fn build(b: *std.Build) void {
         // Zig's default is 15, which leaves out Macs still in use
         if (query.os_tag == .macos) query.os_version_min = .{ .semver = .{ .major = 13, .minor = 0, .patch = 0 } };
         const target = b.resolveTargetQuery(query);
-        const lib = addThumbhash(b, target, .ReleaseSafe, b.fmt("thumbhash-{s}", .{triple}));
+        const lib = addThumbhash(b, target, .safe, b.fmt("thumbhash-{s}", .{triple}));
         update_files.addCopyFileToSource(lib.getEmittedBin(), b.fmt("lib/thumbhash_zig/{s}", .{lib.out_filename}));
         checksums.addArtifactArg(lib);
     }
 }
 
-fn addThumbhash(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, name: []const u8) *std.Build.Step.Compile {
+fn addThumbhash(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.Optimize, name: []const u8) *std.Build.Step.Compile {
     const thumbhash = b.dependency("thumbhash", .{
         .target = target,
         .optimize = optimize,
